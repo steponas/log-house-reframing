@@ -91,6 +91,7 @@ export interface DimensionRow {
 }
 
 const xAxis = new THREE.Vector3(1, 0, 0);
+const yAxis = new THREE.Vector3(0, 1, 0);
 
 export function degToRad(degrees: number): number {
   return (degrees * Math.PI) / 180;
@@ -228,7 +229,14 @@ export function beamMember(options: {
     material(options.color),
   );
   const direction = options.end.clone().sub(options.start).normalize();
-  const align = new THREE.Quaternion().setFromUnitVectors(xAxis, direction);
+  const ey = new THREE.Vector3().crossVectors(yAxis, direction);
+  if (ey.lengthSq() < 1e-8) {
+    ey.crossVectors(xAxis, direction);
+  }
+  ey.normalize();
+  const ez = new THREE.Vector3().crossVectors(direction, ey).normalize();
+  const basis = new THREE.Matrix4().makeBasis(direction, ey, ez);
+  const align = new THREE.Quaternion().setFromRotationMatrix(basis);
   const roll = new THREE.Quaternion().setFromAxisAngle(xAxis, options.roll ?? 0);
   mesh.quaternion.copy(align.multiply(roll));
   mesh.position.copy(options.start).add(options.end).multiplyScalar(0.5);
