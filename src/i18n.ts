@@ -12,6 +12,10 @@ const en = {
   "ui.measureOff": "Measure: off",
   "ui.clearMeasurements": "Clear measurements",
 
+  "mobile.controls": "Controls",
+  "mobile.details": "Details",
+  "mobile.close": "Close",
+
   "layer.ghost": "Ghost house",
   "layer.mainRoof": "Main roof",
   "layer.endGables": "End gables",
@@ -178,6 +182,10 @@ const lt: Record<TranslationKey, string> = {
   "ui.measureOn": "Matavimas: įjungtas",
   "ui.measureOff": "Matavimas: išjungtas",
   "ui.clearMeasurements": "Išvalyti matavimus",
+
+  "mobile.controls": "Įrankiai",
+  "mobile.details": "Informacija",
+  "mobile.close": "Uždaryti",
 
   "layer.ghost": "Namo kontūras",
   "layer.mainRoof": "Pagrindinis stogas",
@@ -350,9 +358,9 @@ function initLang(): Lang {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "en" || stored === "lt") return stored;
   } catch {
-    // localStorage unavailable; fall through to navigator detection
+    // localStorage unavailable; fall through to default
   }
-  return navigator.language?.toLowerCase().startsWith("lt") ? "lt" : "en";
+  return "lt";
 }
 
 export function getLang(): Lang {

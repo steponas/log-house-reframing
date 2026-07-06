@@ -56,7 +56,9 @@ export function createUi(options: {
   right.className = "panel panel-right";
   const footer = document.createElement("footer");
   footer.className = "footer-note";
-  app.append(left, right, footer);
+  const mobileBar = document.createElement("div");
+  mobileBar.className = "mobile-bar";
+  app.append(left, right, footer, mobileBar);
 
   // UI state survives full re-renders on language change.
   const layers = new Set<Layer>(ALL_LAYERS.map(([layer]) => layer));
@@ -81,8 +83,26 @@ export function createUi(options: {
     document.title = t("app.title");
     document.documentElement.lang = getLang();
     footer.textContent = t("footer.disclaimer");
+    renderMobileBar();
     renderLeft();
     renderRight();
+  }
+
+  function renderMobileBar(): void {
+    mobileBar.innerHTML = `
+      <button data-panel="left" class="${left.classList.contains("open") ? "active" : ""}">${t("mobile.controls")}</button>
+      <button data-panel="right" class="${right.classList.contains("open") ? "active" : ""}">${t("mobile.details")}</button>
+    `;
+    mobileBar.querySelectorAll<HTMLButtonElement>("button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const panel = button.dataset.panel === "left" ? left : right;
+        const other = button.dataset.panel === "left" ? right : left;
+        const willOpen = !panel.classList.contains("open");
+        panel.classList.toggle("open", willOpen);
+        other.classList.remove("open");
+        renderMobileBar();
+      });
+    });
   }
 
   function renderLeft(): void {
