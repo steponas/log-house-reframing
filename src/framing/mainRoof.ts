@@ -122,16 +122,19 @@ export function generateMainRoof(): Member[] {
   }
 
   function collarTie(x: number, index: number): Member {
+    const collarY = 565;
+    const collarZRun = halfDepth - (collarY - c.mainHouse.wallHeight) / Math.tan(pitch);
+    const collarLength = 2 * collarZRun;
     return axisBoxMember({
       nameKey: "member.collarTie",
       nameParams: { index: index + 1 },
       layer: "Main roof",
       assembly: "main roof",
       section: "S5x10",
-      size: [5, 10, 520],
-      center: new THREE.Vector3(x, 565, 0),
+      size: [5, 10, collarLength],
+      center: new THREE.Vector3(x, collarY, 0),
       color: c.colors.collarTies,
-      cutLength: 520,
+      cutLength: collarLength,
       anglesKey: "angles.collar",
     });
   }
