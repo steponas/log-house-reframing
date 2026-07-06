@@ -28,6 +28,11 @@ export const CONFIG = {
     studs: 60,
     rafters: 60,
   },
+  chimneys: {
+    size: 50,
+    clearance: 5,
+    centers: [-310, 190],
+  },
   colors: {
     plates: "#4caf50",
     studs: "#e0c341",
@@ -37,6 +42,7 @@ export const CONFIG = {
     collarTies: "#26a69a",
     gable: "#9ccc65",
     ghost: "#8899aa",
+    chimney: "#b85c38",
   },
 } as const;
 

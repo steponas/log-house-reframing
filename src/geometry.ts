@@ -168,6 +168,34 @@ export function mainRoofYAtZ(absZ: number): number {
   return CONFIG.mainHouse.wallHeight + (halfDepth - absZ) * Math.tan(degToRad(CONFIG.mainHouse.roofPitchDeg));
 }
 
+export interface ChimneyExclusionZone {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+/** Chimney masonry plus clearance exclusion intervals (shared by main roof and ghost). */
+export function chimneyExclusionZones(): ChimneyExclusionZone[] {
+  const { size, clearance, centers } = CONFIG.chimneys;
+  const halfFootprint = size / 2;
+  const extent = halfFootprint + clearance;
+  return centers.map((center) => ({
+    minX: center - extent,
+    maxX: center + extent,
+    minZ: -extent,
+    maxZ: extent,
+  }));
+}
+
+/** The chimney exclusion zone (if any) that a 5 cm-wide rafter band at x intersects. */
+export function chimneyZoneForRafterBand(x: number): ChimneyExclusionZone | undefined {
+  const halfWidth = CONFIG.timber.S5x15.width / 2;
+  return chimneyExclusionZones().find(
+    (zone) => x + halfWidth >= zone.minX && x - halfWidth <= zone.maxX,
+  );
+}
+
 export function sectionLabel(section: TimberKey): string {
   return t(`section.${section}`);
 }

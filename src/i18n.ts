@@ -87,10 +87,14 @@ const en = {
 
   "member.ghostFloor": "Ghost floor slab",
   "member.ghostWall": "Ghost log wall",
+  "member.ghostChimney": "Chimney",
   "member.mainRidgeBoard": "Main ridge board",
   "member.mainCommonRafter": "Main common rafter",
   "member.mainValleyJack": "Main roof valley jack",
   "member.mainTrimmer": "Doubled main trimmer rafter",
+  "member.chimneyTrimmer": "Doubled chimney trimmer rafter",
+  "member.chimneyHeader": "Doubled chimney header",
+  "member.chimneyHeaderJack": "Chimney header jack rafter",
   "member.collarTie": "Collar tie",
   "member.endGableBottomPlate": "Main end gable bottom plate",
   "member.endRakePlate": "Main end gable rake plate",
@@ -125,6 +129,9 @@ const en = {
   "angles.mainCommon": "Plumb cut 47° from vertical reference; birdsmouth seat horizontal.",
   "angles.mainJack": "47° plumb cut with compound cheek cut to valley.",
   "angles.trimmer": "Full-length 47° rafter; doubled 5 x 15.",
+  "angles.chimneyTrimmer": "Full-length 47° rafter; doubled 5 x 15; 5 cm masonry clearance.",
+  "angles.chimneyHeader": "Header lies in the main roof plane; square-cut ends.",
+  "angles.chimneyHeaderJack": "47° plumb cut to chimney header; birdsmouth at plate.",
   "angles.collar": "Square cuts, horizontal tie.",
   "angles.endRake": "Rake follows underside of end rafter pair.",
   "angles.gableStudRake": "Square bottom, angled top to rake plate.",
@@ -146,6 +153,9 @@ const en = {
 
   "note.jack": "Jack rafters: compound cuts - cheek cut angle in plan 33.2°, plumb cut per their pitch.",
   "note.trimmer": "Cross-gable cheek walls stand on the doubled trimmer rafters.",
+  "note.trimmerRightCheek":
+    "Right cross-gable cheek wall bears on this trimmer's inner ply edge at x=220; provide site blocking.",
+  "note.chimneyClearance": "Maintain 5 cm clearance from chimney masonry to all timber.",
   "note.valley": "Valley lower end bears at the cheek wall rear corner on the doubled trimmer rafter.",
   "note.ridgeHeader": "Cross ridge end face-nailed to doubled header; header hung between doubled trimmers.",
   "note.face": "Extension z=305 rafter pair and ridge fasten to this cross-gable face wall.",
@@ -245,10 +255,14 @@ const lt: Record<TranslationKey, string> = {
 
   "member.ghostFloor": "Grindų plokštės kontūras",
   "member.ghostWall": "Rąstų sienos kontūras",
+  "member.ghostChimney": "Kaminas",
   "member.mainRidgeBoard": "Pagrindinio kraigo lenta",
   "member.mainCommonRafter": "Pagrindinė eilinė gegnė",
   "member.mainValleyJack": "Pagrindinio stogo latako trumpinė gegnė",
   "member.mainTrimmer": "Dviguba pagrindinė kraštinė gegnė",
+  "member.chimneyTrimmer": "Dviguba kamino kraštinė gegnė",
+  "member.chimneyHeader": "Dviguba kamino sąrama",
+  "member.chimneyHeaderJack": "Kamino sąramos trumpinė gegnė",
   "member.collarTie": "Sąvarža",
   "member.endGableBottomPlate": "Galinio frontono apatinis vainikas",
   "member.endRakePlate": "Galinio frontono šlaitinė juosta",
@@ -283,6 +297,9 @@ const lt: Record<TranslationKey, string> = {
   "angles.mainCommon": "Vertikalus 47° pjūvis prie kraigo; užkirtimo atrama horizontali.",
   "angles.mainJack": "47° vertikalus pjūvis su kombinuotu šoniniu pjūviu į lataką.",
   "angles.trimmer": "Viso ilgio 47° gegnė; dviguba 5 x 15.",
+  "angles.chimneyTrimmer": "Viso ilgio 47° gegnė; dviguba 5 x 15; 5 cm atstumas nuo mūro.",
+  "angles.chimneyHeader": "Sąrama pagrindinio stogo plokštumoje; statūs galų pjūviai.",
+  "angles.chimneyHeaderJack": "47° vertikalus pjūvis prie kamino sąramos; užkirtimas ties vainiku.",
   "angles.collar": "Statūs pjūviai, horizontali sąvarža.",
   "angles.endRake": "Šlaitinė juosta eina po galinės gegnių poros apačia.",
   "angles.gableStudRake": "Stačias apatinis pjūvis, viršus nuožulnus pagal šlaitinę juostą.",
@@ -305,6 +322,9 @@ const lt: Record<TranslationKey, string> = {
   "note.jack":
     "Trumpinės gegnės: kombinuoti pjūviai — šoninio pjūvio kampas plane 33.2°, vertikalus pjūvis pagal atitinkamą nuolydį.",
   "note.trimmer": "Skersinio frontono šoninės sienelės stovi ant dvigubų kraštinių gegnių.",
+  "note.trimmerRightCheek":
+    "Dešinė skersinio frontono šoninė sienelė remiasi į šios kraštinės gegnės vidinį sluoksnį ties x=220; vietoje uždėti papildomą atramą.",
+  "note.chimneyClearance": "Laikyti 5 cm atstumą nuo kamino mūro iki visų medinių elementų.",
   "note.valley":
     "Latakinės gegnės apatinis galas remiasi į šoninės sienelės galinį kampą ant dvigubos kraštinės gegnės.",
   "note.ridgeHeader":
