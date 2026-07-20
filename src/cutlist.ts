@@ -13,7 +13,7 @@ export interface CutListRow {
 export function cutListRows(members: Member[]): CutListRow[] {
   const groups = new Map<string, CutListRow>();
   members
-    .filter((member) => member.layer !== "Ghost house")
+    .filter((member) => member.layer !== "Ghost house" && member.includeInCutList !== false)
     .forEach((member) => {
       const length = Math.round(member.cutLength * 2) / 2;
       const key = `${member.nameKey}|${member.section}|${length}`;
@@ -54,7 +54,7 @@ function csvCell(value: string | number): string {
 
 export function assemblyCounts(members: Member[]): Record<string, number> {
   return members
-    .filter((member) => member.layer !== "Ghost house")
+    .filter((member) => member.layer !== "Ghost house" && member.includeInCutList !== false)
     .reduce<Record<string, number>>((counts, member) => {
       counts[member.assembly] = (counts[member.assembly] ?? 0) + 1;
       return counts;

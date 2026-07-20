@@ -16,8 +16,24 @@ export const CONFIG = {
   },
   crossGable: {
     width: 440,
-    pitchDeg: 35,
-    ridgeDropBelowMain: 70,
+    pitchDeg: 28,
+    ridgeRunFromMainRidge: 46,
+  },
+  windows: {
+    crossGable: {
+      rectangular: {
+        width: 80,
+        height: 110,
+        sideCenterX: 135,
+        minClearanceAboveExtensionRoof: 18,
+      },
+      halfMoon: {
+        width: 103,
+        height: 50,
+        gapAboveRectangularHeads: 20,
+        frameThickness: 5,
+      },
+    },
   },
   timber: {
     S5x15: { width: 5, depth: 15 },
@@ -41,6 +57,8 @@ export const CONFIG = {
     structural: "#7e57c2",
     collarTies: "#26a69a",
     gable: "#9ccc65",
+    windowFraming: "#5d4037",
+    glazing: "#78c8ea",
     ghost: "#8899aa",
     chimney: "#b85c38",
   },

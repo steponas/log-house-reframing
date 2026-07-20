@@ -32,6 +32,7 @@ export interface Member {
   layer: Layer;
   assembly: string;
   side: Side;
+  includeInCutList?: boolean;
 }
 
 const LAYER_KEYS: Record<Layer, TranslationKey> = {
@@ -109,10 +110,10 @@ export function derivedGeometry(): DerivedGeometry {
   const crossPitch = degToRad(CONFIG.crossGable.pitchDeg);
   const extensionPitch = degToRad(CONFIG.extension.roofPitchDeg);
   const mainRidgeHeight = CONFIG.mainHouse.wallHeight + mainHalfDepth * Math.tan(mainPitch);
-  const crossRidgeHeight = mainRidgeHeight - CONFIG.crossGable.ridgeDropBelowMain;
+  const crossRidgeMeetZ = CONFIG.crossGable.ridgeRunFromMainRidge;
+  const crossRidgeHeight =
+    CONFIG.mainHouse.wallHeight + (mainHalfDepth - crossRidgeMeetZ) * Math.tan(mainPitch);
   const crossRakeBottomHeight = crossRidgeHeight - extensionHalfWidth * Math.tan(crossPitch);
-  const crossRidgeMeetZ =
-    mainHalfDepth - (crossRidgeHeight - CONFIG.mainHouse.wallHeight) / Math.tan(mainPitch);
   const crossRidgeLength = mainHalfDepth - crossRidgeMeetZ;
   const lowerValleyZ =
     mainHalfDepth - (crossRakeBottomHeight - CONFIG.mainHouse.wallHeight) / Math.tan(mainPitch);
@@ -150,11 +151,12 @@ export function keyDimensionRows(): DimensionRow[] {
     ["dim.mainRidge", d.mainRidgeHeight, 677.1],
     ["dim.mainCommon", d.mainCommonSlope, 447.2],
     ["dim.mainCommonOverhang", d.mainCommonWithOverhang, 505.9],
-    ["dim.crossRidge", d.crossRidgeHeight, 607.1],
-    ["dim.crossRakeBottom", d.crossRakeBottomHeight, 453.0],
-    ["dim.crossRidgeRun", d.crossRidgeLength, 239.7],
-    ["dim.valleyLength", d.valleyLength, 304.6],
-    ["dim.crossCommon", d.crossCommon, 268.6],
+    ["dim.crossRidge", d.crossRidgeHeight, 627.7],
+    ["dim.crossRidgeMeet", d.crossRidgeMeetZ, 46.0],
+    ["dim.crossRakeBottom", d.crossRakeBottomHeight, 510.8],
+    ["dim.crossRidgeRun", d.crossRidgeLength, 259.0],
+    ["dim.valleyLength", d.valleyLength, 272.0],
+    ["dim.crossCommon", d.crossCommon, 249.2],
     ["dim.extRidge", d.extensionRidgeHeight, 422.6],
     ["dim.extCommon", d.extensionCommon, 242.7],
     ["dim.extRafterOverhang", d.extensionRafterWithOverhang, 275.9],
@@ -224,6 +226,7 @@ export function axisBoxMember(options: {
   noteKey?: TranslationKey;
   transparent?: boolean;
   opacity?: number;
+  includeInCutList?: boolean;
 }): Member {
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(options.size[0], options.size[1], options.size[2]),
@@ -249,6 +252,7 @@ export function beamMember(options: {
   anglesParams?: Record<string, string | number>;
   noteKey?: TranslationKey;
   cutLength?: number;
+  includeInCutList?: boolean;
 }): Member {
   const section = CONFIG.timber[options.section];
   const length = options.start.distanceTo(options.end);
@@ -271,6 +275,93 @@ export function beamMember(options: {
   return makeMember(mesh, { ...options, cutLength: options.cutLength ?? length });
 }
 
+/**
+ * A face-plane half-ellipse, used either as the curved timber head or as a glazing pane.
+ * The origin is the center of its flat springline; depth is normal to the gable face.
+ */
+export function halfMoonFaceMember(options: {
+  nameKey: TranslationKey;
+  layer: Layer;
+  assembly: string;
+  side: Side;
+  section: TimberKey;
+  width: number;
+  height: number;
+  bandThickness?: number;
+  depth: number;
+  originX: number;
+  springlineY: number;
+  faceZ: number;
+  sideSign: 1 | -1;
+  color: string;
+  transparent?: boolean;
+  opacity?: number;
+  cutLength?: number;
+  anglesKey?: TranslationKey;
+  noteKey?: TranslationKey;
+  includeInCutList?: boolean;
+}): Member {
+  const shape = halfEllipseShape(options.width, options.height, options.bandThickness);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: options.depth,
+    bevelEnabled: false,
+    curveSegments: 32,
+  });
+  const faceMaterial = material(options.color, options.transparent, options.opacity);
+  faceMaterial.side = THREE.DoubleSide;
+  const mesh = new THREE.Mesh(geometry, faceMaterial);
+  mesh.position.set(
+    options.originX,
+    options.springlineY,
+    options.faceZ - (options.sideSign * options.depth) / 2,
+  );
+  if (options.sideSign < 0) mesh.rotation.y = Math.PI;
+
+  return makeMember(mesh, {
+    ...options,
+    cutLength: options.cutLength ?? halfEllipseLength(options.width / 2, options.height),
+  });
+}
+
+function halfEllipseShape(width: number, height: number, bandThickness?: number): THREE.Shape {
+  const outerRadiusX = width / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-outerRadiusX, 0);
+
+  for (let index = 1; index <= 32; index += 1) {
+    const angle = Math.PI - (index * Math.PI) / 32;
+    shape.lineTo(outerRadiusX * Math.cos(angle), height * Math.sin(angle));
+  }
+
+  if (!bandThickness) return shape;
+
+  const innerRadiusX = outerRadiusX - bandThickness;
+  const innerHeight = height - bandThickness;
+  if (innerRadiusX <= 0 || innerHeight <= 0) {
+    throw new Error("Half-moon frame thickness must be smaller than its outer dimensions.");
+  }
+
+  shape.lineTo(innerRadiusX, 0);
+  for (let index = 1; index <= 32; index += 1) {
+    const angle = (index * Math.PI) / 32;
+    shape.lineTo(innerRadiusX * Math.cos(angle), innerHeight * Math.sin(angle));
+  }
+  shape.lineTo(-outerRadiusX, 0);
+  return shape;
+}
+
+function halfEllipseLength(radiusX: number, radiusY: number): number {
+  let length = 0;
+  let previous = new THREE.Vector2(-radiusX, 0);
+  for (let index = 1; index <= 64; index += 1) {
+    const angle = Math.PI - (index * Math.PI) / 64;
+    const point = new THREE.Vector2(radiusX * Math.cos(angle), radiusY * Math.sin(angle));
+    length += point.distanceTo(previous);
+    previous = point;
+  }
+  return length;
+}
+
 function makeMember(
   mesh: THREE.Mesh,
   options: {
@@ -284,6 +375,7 @@ function makeMember(
     anglesKey?: TranslationKey;
     anglesParams?: Record<string, string | number>;
     noteKey?: TranslationKey;
+    includeInCutList?: boolean;
   },
 ): Member {
   const member: Member = {
@@ -298,6 +390,7 @@ function makeMember(
     layer: options.layer,
     assembly: options.assembly,
     side: options.side ?? "both",
+    includeInCutList: options.includeInCutList,
   };
   mesh.userData.member = member;
   return member;
